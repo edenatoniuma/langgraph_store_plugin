@@ -1,0 +1,1 @@
+source ~/projects/ai_management_platform/.venv/bin/activate

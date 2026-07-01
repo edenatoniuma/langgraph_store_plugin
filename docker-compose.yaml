@@ -1,0 +1,37 @@
+services:
+  redis:
+    image: redis:8.6.4
+    container_name: store_plugin_redis
+    command: ["redis-server", "--requirepass", "root"]
+    ports:
+      - "6373:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "root", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: store_plugin_postgres
+    environment:
+      POSTGRES_USER: store_plugin
+      POSTGRES_PASSWORD: store_plugin
+      POSTGRES_DB: store_plugin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U store_plugin -d store_plugin"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  postgres_data:
